@@ -1,5 +1,6 @@
 import { db } from "../models/db.js";
 import { canViewPlace } from "../models/place-permissions.js";
+import { serializeForHtmlScript } from "../services/view-security.js";
 
 export const mapController = {
   index: {
@@ -33,12 +34,10 @@ export const mapController = {
           longitude: Number(place.longitude),
         }));
 
-      const viewData = {
+      return h.view("map", {
         title: "Places Map",
-        placesJson: JSON.stringify(mapPlaces).replace(/</g, "\\u003c"),
-      };
-
-      return h.view("map", viewData);
+        placesJson: serializeForHtmlScript(mapPlaces),
+      });
     },
   },
 };

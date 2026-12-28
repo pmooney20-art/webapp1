@@ -1,34 +1,74 @@
 import Joi from "joi";
 import { categories } from "./categories.js";
 
-export const PlaceSpec = Joi.object({
-  name: Joi.string().trim().min(3).max(100).required(),
+const singleLine = /^[^<>\u0000-\u001f\u007f-\u009f]+$/u;
+const multiLine = /^[^<>\u0000-\u0008\u000b-\u001f\u007f-\u009f]*$/u;
 
-  isPublic: Joi.boolean().optional(),
+function plainText(min, max) {
+  return Joi.string()
+    .trim()
+    .min(min)
+    .max(max)
+    .pattern(singleLine, "plain text")
+    .messages({
+      "string.pattern.name":
+        "{{#label}} must contain plain text without HTML tags or control characters",
+    });
+}
+
+const emailSpec = Joi.string().trim().max(254).email().required();
+
+const passwordSpec = Joi.string().max(1024, "utf8").required();
+
+export const PlaceSpec = Joi.object({
+  name: plainText(3, 100).required(),
 
   category: Joi.string()
+    .trim()
     .valid(...categories)
     .required(),
 
-  location: Joi.string().trim().min(3).max(100).required(),
-  description: Joi.string().allow("").optional(),
-  latitude: Joi.number().min(-90).max(90).optional(),
-  longitude: Joi.number().min(-180).max(180).optional(),
-});
+  location: plainText(3, 100).required(),
 
-export const UserCredentialsSpec = Joi.object()
-  .keys({
-    email: Joi.string().email().required(),
-    password: Joi.string().required(),
-  })
+  description: Joi.string()
+    .replace(/\r\n?/g, "\n")
+    .trim()
+    .max(2000)
+    .pattern(multiLine, "plain text")
+    .messages({
+      "string.pattern.name":
+        "{{#label}} must contain plain text without HTML tags or control characters",
+    })
+    .allow("")
+    .optional(),
+
+  latitude: Joi.number().empty("").min(-90).max(90).optional(),
+
+  longitude: Joi.number().empty("").min(-180).max(180).optional(),
+
+  isPublic: Joi.boolean().optional(),
+})
+  .unknown(false)
+  .required();
+
+export const UserCredentialsSpec = Joi.object({
+  email: emailSpec,
+  password: passwordSpec,
+})
+  .unknown(false)
+  .required()
   .label("UserCredentials");
 
 export const UserSpec = UserCredentialsSpec.keys({
-  firstName: Joi.string().required(),
-  lastName: Joi.string().required(),
+  firstName: plainText(2, 50).required(),
+  lastName: plainText(2, 50).required(),
+
+  password: Joi.string().min(8).max(72, "utf8").required(),
 }).label("UserDetails");
 
 export const ProfileSpec = Joi.object({
-  firstName: Joi.string().trim().min(2).max(50).required(),
-  lastName: Joi.string().trim().min(2).max(50).required(),
-});
+  firstName: plainText(2, 50).required(),
+  lastName: plainText(2, 50).required(),
+})
+  .unknown(false)
+  .required();
