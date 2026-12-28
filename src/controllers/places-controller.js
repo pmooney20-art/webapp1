@@ -4,7 +4,10 @@ import { categories } from "../models/categories.js";
 
 export const placesController = {
   index: {
-    auth: false,
+    auth: {
+  strategy: "session",
+  mode: "try",
+},
     handler(request, h) {
       return h.view("home", {
         title: "Places of Interest",
