@@ -4,6 +4,8 @@ import { categories } from "./categories.js";
 export const PlaceSpec = Joi.object({
   name: Joi.string().trim().min(3).max(100).required(),
 
+  isPublic: Joi.boolean().optional(),
+
   category: Joi.string()
     .valid(...categories)
     .required(),
@@ -13,6 +15,7 @@ export const PlaceSpec = Joi.object({
   latitude: Joi.number().min(-90).max(90).optional(),
   longitude: Joi.number().min(-180).max(180).optional(),
 });
+
 export const UserCredentialsSpec = Joi.object()
   .keys({
     email: Joi.string().email().required(),

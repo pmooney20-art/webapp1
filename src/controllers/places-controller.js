@@ -2,13 +2,53 @@ import Boom from "@hapi/boom";
 import { db } from "../models/db.js";
 import { PlaceSpec } from "../models/joi-schemas.js";
 import { categories } from "../models/categories.js";
-import { canManagePlace, getUserId } from "../models/place-permissions.js";
+import {
+  canManagePlace,
+  canViewPlace,
+  getUserId,
+  ownsPlace,
+} from "../models/place-permissions.js";
 
-function addPermissions(places, user) {
-  return places.map((place) => ({
-    ...place,
-    canManage: canManagePlace(user, place),
+function categoryOptions(selected) {
+  return categories.map((value) => ({
+    value,
+    selected: value === selected,
   }));
+}
+
+async function placesView(
+  request,
+  h,
+  myPlaces,
+  extraContext = {},
+  status = 200,
+) {
+  const user = request.auth.isAuthenticated ? request.auth.credentials : null;
+
+  const selectedCategory = request.query.category || "";
+  const allPlaces = await db.placeStore.getAllPlaces();
+
+  const places = allPlaces
+    .filter((place) =>
+      myPlaces ? ownsPlace(user, place) : place.isPublic === true,
+    )
+    .filter((place) => !selectedCategory || place.category === selectedCategory)
+    .map((place) => ({
+      ...place,
+      canManage: canManagePlace(user, place),
+    }));
+
+  return h
+    .view("places", {
+      title: myPlaces ? "My Places" : "Explore Places",
+      listPath: myPlaces ? "/my-places" : "/places",
+      myPlaces,
+      places,
+      categoryOptions: categoryOptions(selectedCategory),
+      addCategoryOptions: categoryOptions(extraContext.values?.category),
+      ...extraContext,
+    })
+    .code(status);
 }
 
 export const placesController = {
@@ -34,20 +74,19 @@ export const placesController = {
   },
 
   list: {
+    auth: {
+      strategy: "session",
+      mode: "try",
+    },
+
     async handler(request, h) {
-      const selectedCategory = request.query.category || "";
-      const allPlaces = await db.placeStore.getAllPlaces();
+      return placesView(request, h, false);
+    },
+  },
 
-      const places = selectedCategory
-        ? allPlaces.filter((place) => place.category === selectedCategory)
-        : allPlaces;
-
-      return h.view("places", {
-        title: "Explore Places",
-        places: addPermissions(places, request.auth.credentials),
-        categories,
-        selectedCategory,
-      });
+  myPlaces: {
+    async handler(request, h) {
+      return placesView(request, h, true);
     },
   },
 
@@ -58,17 +97,16 @@ export const placesController = {
       });
 
       if (validation.error) {
-        const places = await db.placeStore.getAllPlaces();
-
-        return h
-          .view("places", {
-            title: "Explore Places",
-            places: addPermissions(places, request.auth.credentials),
-            categories,
+        return placesView(
+          request,
+          h,
+          true,
+          {
             errors: validation.error.details,
             values: request.payload,
-          })
-          .code(400);
+          },
+          400,
+        );
       }
 
       const owner = getUserId(request.auth.credentials);
@@ -79,10 +117,11 @@ export const placesController = {
 
       await db.placeStore.addPlace({
         ...validation.value,
+        isPublic: validation.value.isPublic ?? false,
         owner,
       });
 
-      return h.redirect("/places");
+      return h.redirect("/my-places");
     },
   },
 
@@ -90,8 +129,8 @@ export const placesController = {
     async handler(request, h) {
       const place = await db.placeStore.getPlaceById(request.params.id);
 
-      if (!place) {
-        return h.response("Place not found").code(404);
+      if (!canViewPlace(request.auth.credentials, place)) {
+        return Boom.notFound("Place not found");
       }
 
       if (!canManagePlace(request.auth.credentials, place)) {
@@ -101,7 +140,7 @@ export const placesController = {
       return h.view("edit-place", {
         title: "Edit Place",
         place,
-        categories,
+        categoryOptions: categoryOptions(place.category),
       });
     },
   },
@@ -110,8 +149,8 @@ export const placesController = {
     async handler(request, h) {
       const place = await db.placeStore.getPlaceById(request.params.id);
 
-      if (!place) {
-        return h.response("Place not found").code(404);
+      if (!canViewPlace(request.auth.credentials, place)) {
+        return Boom.notFound("Place not found");
       }
 
       if (!canManagePlace(request.auth.credentials, place)) {
@@ -127,10 +166,16 @@ export const placesController = {
           .view("edit-place", {
             title: "Edit Place",
             place: {
-              id: place.id,
+              ...place,
               ...request.payload,
+              id: place.id,
+              isPublic:
+                request.payload.isPublic === undefined
+                  ? place.isPublic === true
+                  : request.payload.isPublic === true ||
+                    request.payload.isPublic === "true",
             },
-            categories,
+            categoryOptions: categoryOptions(request.payload.category),
             errors: validation.error.details,
           })
           .code(400);
@@ -141,7 +186,7 @@ export const placesController = {
         ...validation.value,
       });
 
-      return h.redirect("/places");
+      return h.redirect(`/places/${place.id}`);
     },
   },
 
@@ -149,8 +194,8 @@ export const placesController = {
     async handler(request, h) {
       const place = await db.placeStore.getPlaceById(request.params.id);
 
-      if (!place) {
-        return h.response("Place not found").code(404);
+      if (!canViewPlace(request.auth.credentials, place)) {
+        return Boom.notFound("Place not found");
       }
 
       if (!canManagePlace(request.auth.credentials, place)) {
@@ -159,7 +204,7 @@ export const placesController = {
 
       await db.placeStore.deletePlaceById(place.id);
 
-      return h.redirect("/places");
+      return h.redirect("/my-places");
     },
   },
 
@@ -172,13 +217,13 @@ export const placesController = {
     async handler(request, h) {
       const place = await db.placeStore.getPlaceById(request.params.id);
 
-      if (!place) {
-        return h.response("Place not found").code(404);
-      }
-
       const user = request.auth.isAuthenticated
         ? request.auth.credentials
         : null;
+
+      if (!canViewPlace(user, place)) {
+        return Boom.notFound("Place not found");
+      }
 
       return h.view("place-details", {
         title: place.name,

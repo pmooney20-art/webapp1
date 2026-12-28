@@ -23,7 +23,7 @@ Handlebars.registerHelper("eq", (a, b) => a === b);
 async function init() {
   const server = Hapi.server({
     port: process.env.PORT || 3000,
-    host: "0.0.0.0",
+    host: "localhost",
   });
 
   await server.register([

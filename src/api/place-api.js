@@ -2,7 +2,11 @@ import Boom from "@hapi/boom";
 import Joi from "joi";
 import { db } from "../models/db.js";
 import { PlaceSpec } from "../models/joi-schemas.js";
-import { canManagePlace, getUserId } from "../models/place-permissions.js";
+import {
+  canManagePlace,
+  canViewPlace,
+  getUserId,
+} from "../models/place-permissions.js";
 
 export const placeApi = {
   find: {
@@ -11,15 +15,18 @@ export const placeApi = {
     async handler(request, h) {
       try {
         const places = await db.placeStore.getAllPlaces();
-        return places;
+
+        return places.filter((place) =>
+          canViewPlace(request.auth.credentials, place),
+        );
       } catch (err) {
         return Boom.serverUnavailable("Database Error");
       }
     },
 
     tags: ["api"],
-    description: "Get all places",
-    notes: "Returns all places of interest",
+    description: "Get visible places",
+    notes: "Returns places that the authenticated user can view",
   },
 
   findOne: {
@@ -35,7 +42,7 @@ export const placeApi = {
       try {
         const place = await db.placeStore.getPlaceById(request.params.id);
 
-        if (!place) {
+        if (!canViewPlace(request.auth.credentials, place)) {
           return Boom.notFound("No place with this ID");
         }
 
@@ -47,7 +54,7 @@ export const placeApi = {
 
     tags: ["api"],
     description: "Find a place",
-    notes: "Returns a single place of interest",
+    notes: "Returns a place when the user has permission to view it",
   },
 
   create: {
@@ -67,6 +74,7 @@ export const placeApi = {
 
         const place = {
           ...request.payload,
+          isPublic: request.payload.isPublic ?? false,
           owner,
         };
 
@@ -100,7 +108,7 @@ export const placeApi = {
       try {
         const place = await db.placeStore.getPlaceById(request.params.id);
 
-        if (!place) {
+        if (!canViewPlace(request.auth.credentials, place)) {
           return Boom.notFound("No place with this ID");
         }
 

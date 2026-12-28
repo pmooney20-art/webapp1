@@ -2,7 +2,7 @@ import Boom from "@hapi/boom";
 import { fileTypeFromBuffer } from "file-type";
 import { db } from "../models/db.js";
 import { cloudinaryService } from "../services/cloudinary-service.js";
-import { canManagePlace } from "../models/place-permissions.js";
+import { canManagePlace, canViewPlace } from "../models/place-permissions.js";
 
 export const imageController = {
   upload: {
@@ -16,7 +16,7 @@ export const imageController = {
     async handler(request, h) {
       const place = await db.placeStore.getPlaceById(request.params.id);
 
-      if (!place) {
+      if (!canViewPlace(request.auth.credentials, place)) {
         return Boom.notFound("Place not found");
       }
 

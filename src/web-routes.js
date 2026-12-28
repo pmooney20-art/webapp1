@@ -22,6 +22,11 @@ export const webRoutes = [
     config: placesController.list,
   },
   {
+    method: "GET",
+    path: "/my-places",
+    config: placesController.myPlaces,
+  },
+  {
     method: "POST",
     path: "/places/add",
     config: placesController.addPlace,
@@ -51,9 +56,21 @@ export const webRoutes = [
     path: "/register",
     config: accountsController.signup,
   },
-  { method: "GET", path: "/login", config: accountsController.showLogin },
-  { method: "POST", path: "/authenticate", config: accountsController.login },
-  { method: "GET", path: "/logout", config: accountsController.logout },
+  {
+    method: "GET",
+    path: "/login",
+    config: accountsController.showLogin,
+  },
+  {
+    method: "POST",
+    path: "/authenticate",
+    config: accountsController.login,
+  },
+  {
+    method: "GET",
+    path: "/logout",
+    config: accountsController.logout,
+  },
   {
     method: "GET",
     path: "/places/{id}",
@@ -64,7 +81,6 @@ export const webRoutes = [
     path: "/map",
     config: mapController.index,
   },
-
   {
     method: "GET",
     path: "/profile",
@@ -75,19 +91,16 @@ export const webRoutes = [
     path: "/profile/update",
     config: profileController.update,
   },
-
   {
     method: "POST",
     path: "/places/{id}/image",
     options: imageController.upload,
   },
-
   {
     method: "GET",
     path: "/admin",
     config: adminController.index,
   },
-
   {
     method: "POST",
     path: "/admin/users/{id}/delete",
