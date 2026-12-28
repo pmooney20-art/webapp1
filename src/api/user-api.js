@@ -1,5 +1,6 @@
 import Boom from "@hapi/boom";
 import Jwt from "@hapi/jwt";
+
 import { db } from "../models/db.js";
 import { UserCredentialsSpec } from "../models/joi-schemas.js";
 
@@ -11,12 +12,12 @@ export const userApi = {
       payload: UserCredentialsSpec,
     },
 
-    handler: async function (request, h) {
+    async handler(request, h) {
       const { email, password } = request.payload;
 
-      const user = await db.userStore.getUserByEmail(email);
+      const user = await db.userStore.authenticate(email, password);
 
-      if (!user || user.password !== password) {
+      if (!user) {
         return Boom.unauthorized("Invalid email or password");
       }
 

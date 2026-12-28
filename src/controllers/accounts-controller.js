@@ -1,4 +1,5 @@
 import { db } from "../models/db.js";
+
 import { UserSpec, UserCredentialsSpec } from "../models/joi-schemas.js";
 
 export const accountsController = {
@@ -92,9 +93,10 @@ export const accountsController = {
       }
 
       const { email, password } = validation.value;
-      const user = await db.userStore.getUserByEmail(email);
 
-      if (!user || user.password !== password) {
+      const user = await db.userStore.authenticate(email, password);
+
+      if (!user) {
         return h
           .view("login-view", {
             title: "Log in",
@@ -108,7 +110,7 @@ export const accountsController = {
       }
 
       request.cookieAuth.set({
-        id: user.id || String(user._id),
+        id: user.id,
       });
 
       return h.redirect("/dashboard");
