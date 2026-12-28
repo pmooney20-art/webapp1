@@ -2,6 +2,7 @@
 
 {{#if errors}}
   <div class="notification is-danger">
+
     <p>Please correct the following errors:</p>
 
     <ul>
@@ -9,51 +10,67 @@
         <li>{{message}}</li>
       {{/each}}
     </ul>
+
   </div>
 {{/if}}
 
 <form action="/places/{{place.id}}/edit" method="POST" novalidate>
+
   <div class="field">
     <label class="label" for="name">Name</label>
-    <div class="control">
-      <input
-        class="input"
-        type="text"
-        id="name"
-        name="name"
-        value="{{place.name}}"
-      />
-    </div>
+    <input
+      class="input"
+      type="text"
+      id="name"
+      name="name"
+      value="{{place.name}}"
+    />
   </div>
 
-<div class="field">
-  <label class="label" for="category">Category</label>
-  <div class="control">
+  <div class="field">
+    <label class="label" for="category">Category</label>
+
     <div class="select is-fullwidth">
       <select id="category" name="category" required>
-        {{#each categories}}
-          <option
-            value="{{this}}"
-            {{#if (eq this ../place.category)}}selected{{/if}}
-          >
-            {{this}}
-          </option>
+
+        {{#each categoryOptions}}
+          {{#if selected}}
+            <option value="{{value}}" selected>{{value}}</option>
+          {{else}}
+            <option value="{{value}}">{{value}}</option>
+          {{/if}}
         {{/each}}
+
       </select>
     </div>
   </div>
-</div>
 
   <div class="field">
     <label class="label" for="location">Location</label>
-    <div class="control">
-      <input
-        class="input"
-        type="text"
-        id="location"
-        name="location"
-        value="{{place.location}}"
-      />
+    <input
+      class="input"
+      type="text"
+      id="location"
+      name="location"
+      value="{{place.location}}"
+    />
+  </div>
+
+  <div class="field">
+    <label class="label" for="isPublic">Visibility</label>
+
+    <div class="select is-fullwidth">
+      <select id="isPublic" name="isPublic">
+
+        {{#if place.isPublic}}
+          <option value="false">Private</option>
+          <option value="true" selected>Public</option>
+        {{else}}
+          <option value="false" selected>Private</option>
+          <option value="true">Public</option>
+        {{/if}}
+
+      </select>
     </div>
   </div>
 
@@ -62,8 +79,9 @@
       Save Changes
     </button>
 
-    <a class="button is-light" href="/places">
+    <a class="button is-light" href="/places/{{place.id}}">
       Cancel
     </a>
   </div>
+
 </form>

@@ -3,15 +3,24 @@ export function getUserId(user) {
   return id == null ? null : String(id);
 }
 
-export function canManagePlace(user, place) {
+export function ownsPlace(user, place) {
   const userId = getUserId(user);
 
-  if (!userId || !place) {
-    return false;
-  }
+  return Boolean(
+    userId && place?.owner != null && String(place.owner) === userId,
+  );
+}
 
-  return (
-    user.role === "admin" ||
-    (place.owner != null && String(place.owner) === userId)
+export function canManagePlace(user, place) {
+  return Boolean(
+    getUserId(user) &&
+    place &&
+    (user.role === "admin" || ownsPlace(user, place)),
+  );
+}
+
+export function canViewPlace(user, place) {
+  return Boolean(
+    place && (place.isPublic === true || canManagePlace(user, place)),
   );
 }
