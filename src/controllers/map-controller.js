@@ -2,9 +2,12 @@ import { db } from "../models/db.js";
 
 export const mapController = {
   index: {
-    auth: false,
+    auth: {
+      strategy: "session",
+      mode: "try",
+    },
 
-    handler: async function (request, h) {
+    async handler(request, h) {
       const places = await db.placeStore.getAllPlaces();
 
       const mapPlaces = places

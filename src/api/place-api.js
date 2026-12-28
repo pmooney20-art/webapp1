@@ -2,12 +2,13 @@ import Boom from "@hapi/boom";
 import Joi from "joi";
 import { db } from "../models/db.js";
 import { PlaceSpec } from "../models/joi-schemas.js";
+import { canManagePlace, getUserId } from "../models/place-permissions.js";
 
 export const placeApi = {
   find: {
     auth: "jwt",
 
-    handler: async function (request, h) {
+    async handler(request, h) {
       try {
         const places = await db.placeStore.getAllPlaces();
         return places;
@@ -23,13 +24,14 @@ export const placeApi = {
 
   findOne: {
     auth: "jwt",
+
     validate: {
       params: {
         id: Joi.string().required(),
       },
     },
 
-    handler: async function (request, h) {
+    async handler(request, h) {
       try {
         const place = await db.placeStore.getPlaceById(request.params.id);
 
@@ -50,13 +52,23 @@ export const placeApi = {
 
   create: {
     auth: "jwt",
+
     validate: {
       payload: PlaceSpec,
     },
 
-    handler: async function (request, h) {
+    async handler(request, h) {
       try {
-        const place = request.payload;
+        const owner = getUserId(request.auth.credentials);
+
+        if (!owner) {
+          return Boom.unauthorized("Login required");
+        }
+
+        const place = {
+          ...request.payload,
+          owner,
+        };
 
         const newPlace = await db.placeStore.addPlace(place);
 
@@ -77,18 +89,23 @@ export const placeApi = {
 
   deleteOne: {
     auth: "jwt",
+
     validate: {
       params: {
         id: Joi.string().required(),
       },
     },
 
-    handler: async function (request, h) {
+    async handler(request, h) {
       try {
         const place = await db.placeStore.getPlaceById(request.params.id);
 
         if (!place) {
           return Boom.notFound("No place with this ID");
+        }
+
+        if (!canManagePlace(request.auth.credentials, place)) {
+          return Boom.forbidden("You cannot modify this place");
         }
 
         await db.placeStore.deletePlaceById(request.params.id);
