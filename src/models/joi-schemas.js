@@ -72,3 +72,25 @@ export const ProfileSpec = Joi.object({
 })
   .unknown(false)
   .required();
+
+export const ChangePasswordSpec = Joi.object({
+  currentPassword: passwordSpec,
+
+  newPassword: Joi.string()
+    .min(8)
+    .max(72, "utf8")
+    .invalid(Joi.ref("currentPassword"))
+    .required()
+    .messages({
+      "any.invalid": "New password must be different from the current password",
+    }),
+
+  confirmPassword: Joi.string()
+    .valid(Joi.ref("newPassword"))
+    .required()
+    .messages({
+      "any.only": "New passwords must match",
+    }),
+})
+  .unknown(false)
+  .required();

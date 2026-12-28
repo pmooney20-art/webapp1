@@ -93,6 +93,11 @@ export const webRoutes = [
   },
   {
     method: "POST",
+    path: "/profile/password",
+    config: profileController.changePassword,
+  },
+  {
+    method: "POST",
     path: "/places/{id}/image",
     options: imageController.upload,
   },
