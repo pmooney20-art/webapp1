@@ -5,8 +5,22 @@ const { Schema } = Mongoose;
 const userSchema = new Schema({
   firstName: String,
   lastName: String,
-  email: { type: String, unique: true },
-  password: String,
+
+  email: {
+    type: String,
+    unique: true,
+  },
+
+  password: {
+    type: String,
+    select: false,
+  },
+
+  passwordHash: {
+    type: String,
+    select: false,
+  },
+
   role: {
     type: String,
     enum: ["user", "admin"],

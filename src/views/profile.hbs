@@ -1,42 +1,115 @@
-
 <section class="section">
   <div class="container">
+
     <h1 class="title">My Profile</h1>
 
-    <div class="box">
-      <p><strong>Email:</strong> {{user.email}}</p>
+    {{> error}}
 
-      <form action="/profile/update" method="POST">
+    <div class="box">
+
+      <h2 class="subtitle">Account Details</h2>
+
+      <p class="mb-4">
+        <strong>Email:</strong> {{user.email}}
+      </p>
+
+      <form action="/profile/update" method="POST" novalidate>
+
         <div class="field">
-          <label class="label">First Name</label>
-          <div class="control">
-            <input
-              class="input"
-              type="text"
-              name="firstName"
-              value="{{user.firstName}}"
-              required
-            />
-          </div>
+          <label class="label" for="firstName">First Name</label>
+
+          <input
+            class="input"
+            type="text"
+            name="firstName"
+            id="firstName"
+            value="{{user.firstName}}"
+            required
+          />
         </div>
 
         <div class="field">
-          <label class="label">Last Name</label>
-          <div class="control">
-            <input
-              class="input"
-              type="text"
-              name="lastName"
-              value="{{user.lastName}}"
-              required
-            />
-          </div>
+          <label class="label" for="lastName">Last Name</label>
+
+          <input
+            class="input"
+            type="text"
+            name="lastName"
+            id="lastName"
+            value="{{user.lastName}}"
+            required
+          />
         </div>
 
         <button class="button is-link" type="submit">
           Save Changes
         </button>
+
       </form>
     </div>
+
+    <div class="box">
+
+      <h2 class="subtitle">Change Password</h2>
+
+      <form action="/profile/password" method="POST" novalidate>
+
+        <div class="field">
+          <label class="label" for="currentPassword">
+            Current Password
+          </label>
+
+          <input
+            class="input"
+            type="password"
+            id="currentPassword"
+            name="currentPassword"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label class="label" for="newPassword">
+            New Password
+          </label>
+
+          <input
+            class="input"
+            type="password"
+            id="newPassword"
+            name="newPassword"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label class="label" for="confirmPassword">
+            Confirm New Password
+          </label>
+
+          <input
+            class="input"
+            type="password"
+            id="confirmPassword"
+            name="confirmPassword"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+
+        <p class="help mb-4">
+          Use at least eight characters.
+          You will be asked to log in again.
+        </p>
+
+        <button class="button is-primary" type="submit">
+          Change Password
+        </button>
+
+      </form>
+    </div>
+
   </div>
 </section>
