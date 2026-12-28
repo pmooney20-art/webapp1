@@ -2,6 +2,7 @@ import Boom from "@hapi/boom";
 import { fileTypeFromBuffer } from "file-type";
 import { db } from "../models/db.js";
 import { cloudinaryService } from "../services/cloudinary-service.js";
+import { canManagePlace } from "../models/place-permissions.js";
 
 export const imageController = {
   upload: {
@@ -17,6 +18,10 @@ export const imageController = {
 
       if (!place) {
         return Boom.notFound("Place not found");
+      }
+
+      if (!canManagePlace(request.auth.credentials, place)) {
+        return Boom.forbidden("You cannot modify this place");
       }
 
       const image = request.payload?.image;

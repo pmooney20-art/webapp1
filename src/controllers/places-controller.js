@@ -1,13 +1,23 @@
+import Boom from "@hapi/boom";
 import { db } from "../models/db.js";
 import { PlaceSpec } from "../models/joi-schemas.js";
 import { categories } from "../models/categories.js";
+import { canManagePlace, getUserId } from "../models/place-permissions.js";
+
+function addPermissions(places, user) {
+  return places.map((place) => ({
+    ...place,
+    canManage: canManagePlace(user, place),
+  }));
+}
 
 export const placesController = {
   index: {
     auth: {
-  strategy: "session",
-  mode: "try",
-},
+      strategy: "session",
+      mode: "try",
+    },
+
     handler(request, h) {
       return h.view("home", {
         title: "Places of Interest",
@@ -34,7 +44,7 @@ export const placesController = {
 
       return h.view("places", {
         title: "Explore Places",
-        places,
+        places: addPermissions(places, request.auth.credentials),
         categories,
         selectedCategory,
       });
@@ -53,7 +63,7 @@ export const placesController = {
         return h
           .view("places", {
             title: "Explore Places",
-            places,
+            places: addPermissions(places, request.auth.credentials),
             categories,
             errors: validation.error.details,
             values: request.payload,
@@ -61,7 +71,16 @@ export const placesController = {
           .code(400);
       }
 
-      await db.placeStore.addPlace(validation.value);
+      const owner = getUserId(request.auth.credentials);
+
+      if (!owner) {
+        return Boom.unauthorized("Login required");
+      }
+
+      await db.placeStore.addPlace({
+        ...validation.value,
+        owner,
+      });
 
       return h.redirect("/places");
     },
@@ -73,6 +92,10 @@ export const placesController = {
 
       if (!place) {
         return h.response("Place not found").code(404);
+      }
+
+      if (!canManagePlace(request.auth.credentials, place)) {
+        return Boom.forbidden("You cannot modify this place");
       }
 
       return h.view("edit-place", {
@@ -89,6 +112,10 @@ export const placesController = {
 
       if (!place) {
         return h.response("Place not found").code(404);
+      }
+
+      if (!canManagePlace(request.auth.credentials, place)) {
+        return Boom.forbidden("You cannot modify this place");
       }
 
       const validation = PlaceSpec.validate(request.payload, {
@@ -109,7 +136,10 @@ export const placesController = {
           .code(400);
       }
 
-      await db.placeStore.updatePlace(place.id, validation.value);
+      await db.placeStore.updatePlace(place.id, {
+        ...place,
+        ...validation.value,
+      });
 
       return h.redirect("/places");
     },
@@ -123,25 +153,37 @@ export const placesController = {
         return h.response("Place not found").code(404);
       }
 
-      await db.placeStore.deletePlaceById(request.params.id);
+      if (!canManagePlace(request.auth.credentials, place)) {
+        return Boom.forbidden("You cannot modify this place");
+      }
+
+      await db.placeStore.deletePlaceById(place.id);
 
       return h.redirect("/places");
     },
   },
 
   showPlace: {
-    auth: false,
+    auth: {
+      strategy: "session",
+      mode: "try",
+    },
 
-    handler: async function (request, h) {
+    async handler(request, h) {
       const place = await db.placeStore.getPlaceById(request.params.id);
 
       if (!place) {
         return h.response("Place not found").code(404);
       }
 
+      const user = request.auth.isAuthenticated
+        ? request.auth.credentials
+        : null;
+
       return h.view("place-details", {
         title: place.name,
-        place: place,
+        place,
+        canManage: canManagePlace(user, place),
       });
     },
   },
