@@ -80,16 +80,25 @@ async function init() {
 
   server.auth.default("session");
 
-  server.views({
-    engines: {
-      hbs: Handlebars,
-    },
-    relativeTo: __dirname,
-    path: "./views",
-    layoutPath: "./views/layouts",
-    partialsPath: "./views/partials",
-    layout: true,
-  });
+server.views({
+  engines: {
+    hbs: Handlebars,
+  },
+  relativeTo: __dirname,
+  path: "./views",
+  layoutPath: "./views/layouts",
+  partialsPath: "./views/partials",
+  layout: true,
+  context: (request) => {
+    const isLoggedIn = request.auth.isAuthenticated;
+    const user = request.auth.credentials;
+
+    return {
+      isLoggedIn,
+      isAdmin: isLoggedIn && user?.role === "admin",
+    };
+  },
+});
   server.validator(Joi);
   server.route(webRoutes);
   server.route(apiRoutes);
