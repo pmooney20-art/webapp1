@@ -3,7 +3,10 @@ import { UserSpec, UserCredentialsSpec } from "../models/joi-schemas.js";
 
 export const accountsController = {
   showSignup: {
-    auth: false,
+    auth: {
+  strategy: "session",
+  mode: "try",
+},
     handler: function (request, h) {
       return h.view("signup-view", {
         title: "Sign up for Places of Interest",
@@ -12,7 +15,10 @@ export const accountsController = {
   },
 
   signup: {
-    auth: false,
+    auth: {
+  strategy: "session",
+  mode: "try",
+},
     validate: {
       payload: UserSpec,
       options: { abortEarly: false },
@@ -34,7 +40,10 @@ export const accountsController = {
     },
   },
   showLogin: {
-    auth: false,
+    auth: {
+  strategy: "session",
+  mode: "try",
+},
     handler: function (request, h) {
       return h.view("login-view", {
         title: "Login to Places of Interest",
@@ -43,7 +52,10 @@ export const accountsController = {
   },
 
   login: {
-    auth: false,
+    auth: {
+  strategy: "session",
+  mode: "try",
+},
     validate: {
       payload: UserCredentialsSpec,
       options: { abortEarly: false },

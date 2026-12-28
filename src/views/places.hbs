@@ -1,5 +1,6 @@
-<h1 class="title">Explore Places</h1>
-<form action="/places" method="GET" class="mb-5">
+<h1 class="title">{{title}}</h1>
+
+<form action="{{listPath}}" method="GET" class="mb-5">
   <div class="field">
     <label class="label">Filter by Category</label>
 
@@ -8,117 +9,128 @@
         <select name="category">
           <option value="">All Categories</option>
 
-          {{#each categories}}
-            <option
-              value="{{this}}"
-              {{#if (eq this ../selectedCategory)}}selected{{/if}}
-            >
-              {{this}}
-            </option>
+          {{#each categoryOptions}}
+            {{#if selected}}
+              <option value="{{value}}" selected>{{value}}</option>
+            {{else}}
+              <option value="{{value}}">{{value}}</option>
+            {{/if}}
           {{/each}}
+
         </select>
       </div>
 
-      <button class="button is-link" type="submit">
-        Filter
-      </button>
-
-      <a class="button is-light" href="/places">
-        Clear
-      </a>
+      <button class="button is-link" type="submit">Filter</button>
+      <a class="button is-light" href="{{listPath}}">Clear</a>
     </div>
   </div>
 </form>
 
 <div class="columns">
-  <div class="column is-two-thirds">
-    <h2 class="subtitle">Existing Places</h2>
+  <div class="column">
 
+    <div class="columns is-multiline">
 
-<div class="columns is-multiline">
-  {{#each places}}
-    <div class="column is-half">
-      <div class="card">
+      {{#each places}}
 
-        <div class="card-image">
-          {{#if imageUrl}}
-            <figure class="image is-16by9">
-              <img
-                src="{{imageUrl}}"
-                alt="{{name}}"
-                style="object-fit: cover;"
-              />
-            </figure>
-          {{else}}
-            <div class="has-background-light has-text-centered p-6">
-              <p class="has-text-grey">No image uploaded</p>
+        <div class="column is-half">
+          <div class="card">
+
+            <div class="card-image">
+
+              {{#if imageUrl}}
+                <figure class="image is-16by9">
+                  <img
+                    src="{{imageUrl}}"
+                    alt="{{name}}"
+                    style="object-fit: cover;"
+                  />
+                </figure>
+              {{else}}
+                <div class="has-background-light has-text-centered p-6">
+                  <p class="has-text-grey">No image uploaded</p>
+                </div>
+              {{/if}}
+
             </div>
-          {{/if}}
+
+            <div class="card-content">
+
+              <p class="title is-5">{{name}}</p>
+              <p class="subtitle is-6">{{category}}</p>
+
+              {{#if isPublic}}
+                <span class="tag is-success is-light">Public</span>
+              {{else}}
+                <span class="tag is-warning is-light">Private</span>
+              {{/if}}
+
+              <p class="mt-3">
+                <strong>Location:</strong>
+                {{location}}
+              </p>
+
+              <p>{{description}}</p>
+            </div>
+
+            <footer class="card-footer">
+
+              <a href="/places/{{id}}" class="card-footer-item">
+                View
+              </a>
+
+              {{#if canManage}}
+                <a href="/places/{{id}}/edit" class="card-footer-item">
+                  Edit
+                </a>
+              {{/if}}
+
+            </footer>
+
+            {{#if canManage}}
+
+              <form action="/places/{{id}}/delete" method="POST" class="p-3">
+                <button
+                  type="submit"
+                  class="button is-danger is-light is-fullwidth"
+                >
+                  Delete
+                </button>
+              </form>
+
+            {{/if}}
+
+          </div>
         </div>
 
-        <div class="card-content">
-          <p class="title is-5">{{name}}</p>
-          <p class="subtitle is-6">{{category}}</p>
+      {{else}}
 
-          <p><strong>Location:</strong> {{location}}</p>
-          <p>{{description}}</p>
-        </div>
+        <p class="column">No places found.</p>
 
-        <footer class="card-footer">
-          <a
-            href="/places/{{id}}"
-            class="card-footer-item"
-          >
-            View
-          </a>
+      {{/each}}
 
-          <a
-            href="/places/{{id}}/edit"
-            class="card-footer-item"
-          >
-            Edit
-          </a>
-        </footer>
-
-        <form
-          action="/places/{{id}}/delete"
-          method="POST"
-          class="p-3"
-        >
-          <button
-            type="submit"
-            class="button is-danger is-light is-fullwidth"
-          >
-            Delete
-          </button>
-        </form>
-
-      </div>
     </div>
-  {{/each}}
-</div>
-
   </div>
 
-  <div class="column">
-    <h2 class="subtitle">Add a New Place</h2>
+  {{#if myPlaces}}
 
-    {{#if errors}}
-      <div class="notification is-danger">
-        <p>Please correct the following errors:</p>
+    <div class="column is-one-third">
+      <h2 class="subtitle">Add a New Place</h2>
 
-        <ul>
-          {{#each errors}}
-            <li>{{message}}</li>
-          {{/each}}
-        </ul>
-      </div>
-    {{/if}}
+      {{#if errors}}
+        <div class="notification is-danger">
+          <ul>
+            {{#each errors}}
+              <li>{{message}}</li>
+            {{/each}}
+          </ul>
+        </div>
+      {{/if}}
 
-    <form action="/places/add" method="POST" novalidate>
-      <div class="field">
-        <label class="label" for="name">Name</label>
-        <div class="control">
+      <form action="/places/add" method="POST" novalidate>
+
+        <div class="field">
+          <label class="label" for="name">Name</label>
           <input
             class="input"
             type="text"
@@ -127,25 +139,29 @@
             value="{{values.name}}"
           />
         </div>
-      </div>
 
-<div class="field">
-  <label class="label" for="category">Category</label>
-  <div class="control">
-    <div class="select is-fullwidth">
-      <select id="category" name="category" required>
-        <option value="">Select a category</option>
-        {{#each categories}}
-          <option value="{{this}}">{{this}}</option>
-        {{/each}}
-      </select>
-    </div>
-  </div>
-</div>
+        <div class="field">
+          <label class="label" for="category">Category</label>
 
-      <div class="field">
-        <label class="label" for="location">Location</label>
-        <div class="control">
+          <div class="select is-fullwidth">
+            <select id="category" name="category" required>
+
+              <option value="">Select a category</option>
+
+              {{#each addCategoryOptions}}
+                {{#if selected}}
+                  <option value="{{value}}" selected>{{value}}</option>
+                {{else}}
+                  <option value="{{value}}">{{value}}</option>
+                {{/if}}
+              {{/each}}
+
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="location">Location</label>
           <input
             class="input"
             type="text"
@@ -154,29 +170,60 @@
             value="{{values.location}}"
           />
         </div>
-      </div>
-      <div class="field">
-  <label class="label">Description</label>
-  <textarea
-    class="textarea"
-    name="description"
-    placeholder="Describe this place"
-  ></textarea>
-</div>
 
-<div class="field">
-  <label class="label">Latitude</label>
-  <input class="input" type="number" step="any" name="latitude" />
-</div>
+        <div class="field">
+          <label class="label">Description</label>
+          <textarea
+            class="textarea"
+            name="description"
+          >{{values.description}}</textarea>
+        </div>
 
-<div class="field">
-  <label class="label">Longitude</label>
-  <input class="input" type="number" step="any" name="longitude" />
-</div>
+        <div class="field">
+          <label class="label">Latitude</label>
+          <input
+            class="input"
+            type="number"
+            step="any"
+            name="latitude"
+            value="{{values.latitude}}"
+          />
+        </div>
 
-      <button class="button is-primary" type="submit">
-        Add Place
-      </button>
-    </form>
-  </div>
+        <div class="field">
+          <label class="label">Longitude</label>
+          <input
+            class="input"
+            type="number"
+            step="any"
+            name="longitude"
+            value="{{values.longitude}}"
+          />
+        </div>
+
+        <div class="field">
+          <label class="label" for="isPublic">Visibility</label>
+
+          <div class="select is-fullwidth">
+            <select id="isPublic" name="isPublic">
+              {{#if (eq values.isPublic "true")}}
+                <option value="false">Private</option>
+                <option value="true" selected>Public</option>
+              {{else}}
+                <option value="false" selected>Private</option>
+                <option value="true">Public</option>
+              {{/if}}
+            </select>
+          </div>
+        </div>
+
+        <button class="button is-primary" type="submit">
+          Add Place
+        </button>
+
+      </form>
+    </div>
+
+  {{/if}}
+
 </div>

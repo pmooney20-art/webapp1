@@ -3,6 +3,11 @@ import Mongoose from "mongoose";
 const { Schema } = Mongoose;
 
 const placeSchema = new Schema({
+  owner: {
+    type: Schema.Types.ObjectId,
+    ref: "User",
+    default: null,
+  },
   name: String,
   category: String,
   location: String,

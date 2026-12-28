@@ -25,6 +25,7 @@ export const placeMongoStore = {
     }
     return null;
   },
+
   async addPlace(place) {
     const newPlace = new Place(place);
     const placeObj = await newPlace.save();
@@ -58,6 +59,10 @@ export const placeMongoStore = {
     place.description = updatedPlace.description;
     place.latitude = updatedPlace.latitude;
     place.longitude = updatedPlace.longitude;
+
+    if (updatedPlace.isPublic !== undefined) {
+      place.isPublic = updatedPlace.isPublic;
+    }
 
     await place.save();
 

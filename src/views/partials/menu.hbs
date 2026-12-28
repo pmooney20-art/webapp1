@@ -1,0 +1,38 @@
+<nav class="navbar is-dark" role="navigation" aria-label="main navigation">
+
+  <div class="navbar-brand">
+    <a class="navbar-item" href="/">Places of Interest</a>
+  </div>
+
+  <div class="navbar-menu is-active">
+    <div class="navbar-start">
+
+      <a class="navbar-item" href="/">Home</a>
+      <a class="navbar-item" href="/places">Explore Places</a>
+      <a class="navbar-item" href="/map">Map</a>
+
+      {{#if isLoggedIn}}
+
+        <a class="navbar-item" href="/dashboard">Dashboard</a>
+        <a class="navbar-item" href="/my-places">My Places</a>
+
+        {{#if isAdmin}}
+          <a class="navbar-item" href="/admin">Admin</a>
+        {{/if}}
+
+      {{/if}}
+    </div>
+
+    <div class="navbar-end">
+
+      {{#if isLoggedIn}}
+        <a class="navbar-item" href="/profile">My Profile</a>
+        <a class="navbar-item" href="/logout">Log Out</a>
+      {{else}}
+        <a class="navbar-item" href="/signup">Sign Up</a>
+        <a class="navbar-item" href="/login">Log In</a>
+      {{/if}}
+
+    </div>
+  </div>
+</nav>

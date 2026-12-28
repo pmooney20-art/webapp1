@@ -23,7 +23,7 @@ Handlebars.registerHelper("eq", (a, b) => a === b);
 async function init() {
   const server = Hapi.server({
     port: process.env.PORT || 3000,
-    host: "0.0.0.0",
+    host: "localhost",
   });
 
   await server.register([
@@ -80,16 +80,25 @@ async function init() {
 
   server.auth.default("session");
 
-  server.views({
-    engines: {
-      hbs: Handlebars,
-    },
-    relativeTo: __dirname,
-    path: "./views",
-    layoutPath: "./views/layouts",
-    partialsPath: "./views/partials",
-    layout: true,
-  });
+server.views({
+  engines: {
+    hbs: Handlebars,
+  },
+  relativeTo: __dirname,
+  path: "./views",
+  layoutPath: "./views/layouts",
+  partialsPath: "./views/partials",
+  layout: true,
+  context: (request) => {
+    const isLoggedIn = request.auth.isAuthenticated;
+    const user = request.auth.credentials;
+
+    return {
+      isLoggedIn,
+      isAdmin: isLoggedIn && user?.role === "admin",
+    };
+  },
+});
   server.validator(Joi);
   server.route(webRoutes);
   server.route(apiRoutes);

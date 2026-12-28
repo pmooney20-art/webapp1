@@ -1,13 +1,22 @@
 import { db } from "../models/db.js";
+import { canViewPlace } from "../models/place-permissions.js";
 
 export const mapController = {
   index: {
-    auth: false,
+    auth: {
+      strategy: "session",
+      mode: "try",
+    },
 
-    handler: async function (request, h) {
+    async handler(request, h) {
       const places = await db.placeStore.getAllPlaces();
 
+      const user = request.auth.isAuthenticated
+        ? request.auth.credentials
+        : null;
+
       const mapPlaces = places
+        .filter((place) => canViewPlace(user, place))
         .filter(
           (place) =>
             Number.isFinite(Number(place.latitude)) &&
