@@ -1,31 +1,15 @@
 import { assert } from "chai";
 import { ReviewSpec } from "../../src/models/joi-schemas.js";
-
 import {
   canAddReview,
   canManageReview,
   ownsReview,
 } from "../../src/models/review-permissions.js";
 
-const owner = {
-  id: "owner",
-  role: "user",
-};
-
-const author = {
-  id: "author",
-  role: "user",
-};
-
-const otherUser = {
-  id: "other",
-  role: "user",
-};
-
-const admin = {
-  id: "admin",
-  role: "admin",
-};
+const owner = { id: "owner", role: "user" };
+const author = { id: "author", role: "user" };
+const otherUser = { id: "other", role: "user" };
+const admin = { id: "admin", role: "admin" };
 
 const place = {
   id: "place",
@@ -44,36 +28,32 @@ suite("Review Tests", () => {
   test("accepts and normalises review text", () => {
     const { error, value } = ReviewSpec.validate({
       comment: "  Great place!  ",
+      rating: "4",
     });
 
     assert.isUndefined(error);
     assert.equal(value.comment, "Great place!");
+    assert.equal(value.rating, 4);
   });
 
   test("rejects empty or overly long reviews", () => {
-    assert.isDefined(
-      ReviewSpec.validate({
-        comment: "",
-      }).error,
-    );
-
+    assert.isDefined(ReviewSpec.validate({ comment: "", rating: 4 }).error);
     assert.isDefined(
       ReviewSpec.validate({
         comment: "x".repeat(1001),
+        rating: 4,
       }).error,
     );
   });
 
   test("rejects HTML and unexpected fields", () => {
     assert.isDefined(
-      ReviewSpec.validate({
-        comment: "<b>Test</b>",
-      }).error,
+      ReviewSpec.validate({ comment: "<b>Test</b>", rating: 4 }).error,
     );
-
     assert.isDefined(
       ReviewSpec.validate({
         comment: "Great place!",
+        rating: 4,
         author: "fake",
       }).error,
     );
@@ -92,19 +72,8 @@ suite("Review Tests", () => {
   });
 
   test("private places do not accept new reviews", () => {
-    assert.isFalse(
-      canAddReview(author, {
-        ...place,
-        isPublic: false,
-      }),
-    );
-
-    assert.isFalse(
-      canAddReview(admin, {
-        ...place,
-        isPublic: false,
-      }),
-    );
+    assert.isFalse(canAddReview(author, { ...place, isPublic: false }));
+    assert.isFalse(canAddReview(admin, { ...place, isPublic: false }));
   });
 
   test("review author can manage their review", () => {

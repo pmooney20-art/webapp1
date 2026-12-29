@@ -1,13 +1,16 @@
 import Boom from "@hapi/boom";
 import { db } from "../models/db.js";
 import { ReviewSpec } from "../models/joi-schemas.js";
-
+import {
+  isValidRating,
+  buildRatingOptions,
+  calculateRatingSummary,
+} from "../models/place-ratings.js";
 import {
   canManagePlace,
   canViewPlace,
   getUserId,
 } from "../models/place-permissions.js";
-
 import {
   canAddReview,
   canManageReview,
@@ -32,7 +35,6 @@ export async function renderPlaceDetails(
   }
 
   const reviews = await db.reviewStore.getReviewsForPlace(place.id);
-
   const alreadyReviewed = reviews.some((review) => ownsReview(user, review));
 
   return h
@@ -40,25 +42,21 @@ export async function renderPlaceDetails(
       title: place.name,
       place,
       canManage: canManagePlace(user, place),
-
+      ...calculateRatingSummary(reviews),
+      ratingOptions: buildRatingOptions(extraContext.reviewRating),
       reviews: reviews.map((review) => ({
         ...review,
-
+        hasRating: isValidRating(review.rating),
+        ratingOptions: buildRatingOptions(review.rating),
         dateLabel: new Date(review.createdAt).toLocaleDateString("en-IE", {
           timeZone: "UTC",
         }),
-
         canManageReview: canManageReview(user, review),
       })),
-
       reviewCount: reviews.length,
-
       canWriteReview: canAddReview(user, place) && !alreadyReviewed,
-
       alreadyReviewed,
-
       showReviewLogin: place.isPublic === true && !user,
-
       ...extraContext,
     })
     .code(status);
@@ -68,7 +66,6 @@ export const reviewController = {
   create: {
     async handler(request, h) {
       const user = currentUser(request);
-
       const place = await db.placeStore.getPlaceById(request.params.id);
 
       if (!canViewPlace(user, place)) {
@@ -90,7 +87,7 @@ export const reviewController = {
           place,
           {
             reviewErrors: validation.error.details,
-
+            reviewRating: request.payload?.rating,
             reviewText:
               typeof request.payload?.comment === "string"
                 ? request.payload.comment
@@ -105,6 +102,7 @@ export const reviewController = {
           place: place.id,
           author: getUserId(user),
           comment: validation.value.comment,
+          rating: validation.value.rating,
         });
       } catch (error) {
         if (error.code === 11000) {
@@ -114,9 +112,7 @@ export const reviewController = {
             place,
             {
               reviewErrors: [
-                {
-                  message: "You have already reviewed this place.",
-                },
+                { message: "You have already reviewed this place." },
               ],
             },
             409,
@@ -133,7 +129,6 @@ export const reviewController = {
   update: {
     async handler(request, h) {
       const user = currentUser(request);
-
       const place = await db.placeStore.getPlaceById(request.params.id);
 
       if (!canViewPlace(user, place)) {
@@ -173,6 +168,7 @@ export const reviewController = {
         place.id,
         review.id,
         validation.value.comment,
+        validation.value.rating,
       );
 
       if (!updated) {
@@ -186,7 +182,6 @@ export const reviewController = {
   remove: {
     async handler(request, h) {
       const user = currentUser(request);
-
       const place = await db.placeStore.getPlaceById(request.params.id);
 
       if (!canViewPlace(user, place)) {
