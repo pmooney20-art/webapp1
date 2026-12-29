@@ -196,7 +196,7 @@ export const placesController = {
         ...validation.value,
       });
 
-      return h.redirect("/places/" + place.id);
+      return h.redirect(`/places/${place.id}`);
     },
   },
 

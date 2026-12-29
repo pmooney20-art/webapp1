@@ -8,14 +8,17 @@ import { connectMongo } from "./mongo/connect.js";
 import { placeMongoStore } from "./mongo/place-mongo-store.js";
 import { userMongoStore } from "./mongo/user-mongo-store.js";
 import { reviewMongoStore } from "./mongo/review-mongo-store.js";
+import { favouriteMongoStore } from "./mongo/favourite-mongo-store.js";
 
 export const db = {
   placeStore: null,
   userStore: null,
   reviewStore: null,
+  favouriteStore: null,
 
   async init(storeType) {
     this.reviewStore = null;
+    this.favouriteStore = null;
 
     switch (storeType) {
       case "json":
@@ -27,9 +30,11 @@ export const db = {
         this.placeStore = placeMongoStore;
         this.userStore = userMongoStore;
         this.reviewStore = reviewMongoStore;
+        this.favouriteStore = favouriteMongoStore;
 
         await connectMongo();
         await this.reviewStore.init();
+        await this.favouriteStore.init();
         break;
 
       default:

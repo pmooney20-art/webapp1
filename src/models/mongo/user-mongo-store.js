@@ -1,7 +1,7 @@
 import Mongoose from "mongoose";
 import { User } from "./user.js";
 import { Review } from "./review.js";
-
+import { Favourite } from "./favourite.js";
 import {
   hashPassword,
   verifyStoredPassword,
@@ -86,15 +86,8 @@ export const userMongoStore = {
 
     const filter =
       user.passwordHash != null
-        ? {
-            _id: user._id,
-            passwordHash: user.passwordHash,
-          }
-        : {
-            _id: user._id,
-            passwordHash: null,
-            password: user.password,
-          };
+        ? { _id: user._id, passwordHash: user.passwordHash }
+        : { _id: user._id, passwordHash: null, password: user.password };
 
     const result = await User.updateOne(
       filter,
@@ -102,9 +95,7 @@ export const userMongoStore = {
         $set: { passwordHash },
         $unset: { password: 1 },
       },
-      {
-        runValidators: true,
-      },
+      { runValidators: true },
     );
 
     return result.modifiedCount === 1;
@@ -114,6 +105,7 @@ export const userMongoStore = {
     if (Mongoose.isValidObjectId(id)) {
       await User.deleteOne({ _id: id });
       await Review.deleteMany({ author: id });
+      await Favourite.deleteMany({ user: id });
     }
   },
 
@@ -126,10 +118,7 @@ export const userMongoStore = {
           lastName: updatedUser.lastName,
         },
       },
-      {
-        new: true,
-        runValidators: true,
-      },
+      { new: true, runValidators: true },
     ).lean();
 
     return normaliseUser(user);

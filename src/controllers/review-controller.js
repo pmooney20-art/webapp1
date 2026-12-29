@@ -37,11 +37,19 @@ export async function renderPlaceDetails(
   const reviews = await db.reviewStore.getReviewsForPlace(place.id);
   const alreadyReviewed = reviews.some((review) => ownsReview(user, review));
 
+  const userId = getUserId(user);
+
+  const isFavourite = userId
+    ? await db.favouriteStore.isFavourite(userId, place.id)
+    : false;
+
   return h
     .view("place-details", {
       title: place.name,
       place,
       canManage: canManagePlace(user, place),
+      canFavourite: Boolean(userId),
+      isFavourite,
       ...calculateRatingSummary(reviews),
       ratingOptions: buildRatingOptions(extraContext.reviewRating),
       reviews: reviews.map((review) => ({

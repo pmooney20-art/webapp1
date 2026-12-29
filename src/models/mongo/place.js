@@ -8,6 +8,12 @@ const placeSchema = new Schema({
     ref: "User",
     default: null,
   },
+
+  isPublic: {
+    type: Boolean,
+    default: false,
+  },
+
   name: String,
   category: String,
   location: String,

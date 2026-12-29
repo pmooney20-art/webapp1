@@ -29,7 +29,7 @@ export function calculateRatingSummary(reviews) {
 export function summariseRatingsByPlace(reviews) {
   const grouped = new Map();
 
-  for (const review of reviews) {
+  reviews.forEach((review) => {
     const id = String(review.place);
 
     if (!grouped.has(id)) {
@@ -37,7 +37,7 @@ export function summariseRatingsByPlace(reviews) {
     }
 
     grouped.get(id).push(review);
-  }
+  });
 
   return new Map(
     Array.from(grouped, ([id, entries]) => [
