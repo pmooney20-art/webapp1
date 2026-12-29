@@ -1,15 +1,19 @@
 <section class="section">
+
   <div class="container">
 
     <h1 class="title">{{place.name}}</h1>
 
     <div class="columns">
+
       <div class="column is-two-thirds">
 
         <div class="card">
 
           {{#if place.imageUrl}}
+
             <div class="card-image">
+
               <figure class="image is-16by9">
                 <img
                   src="{{place.imageUrl}}"
@@ -17,13 +21,19 @@
                   style="object-fit: cover;"
                 />
               </figure>
+
             </div>
+
           {{else}}
+
             <div class="has-background-light has-text-centered p-6">
+
               <p class="has-text-grey">
                 No photograph uploaded
               </p>
+
             </div>
+
           {{/if}}
 
           <div class="card-content">
@@ -35,6 +45,7 @@
             </p>
 
             <div class="content">
+
               <p>
                 <strong>Location:</strong>
                 {{place.location}}
@@ -54,33 +65,41 @@
                 <strong>Longitude:</strong>
                 {{place.longitude}}
               </p>
+
             </div>
 
           </div>
 
           <footer class="card-footer">
+
             {{#if canManage}}
-              <a href="/places/{{place.id}}/edit" class="card-footer-item">
+
+              <a
+                href="/places/{{place.id}}/edit"
+                class="card-footer-item"
+              >
                 Edit Place
               </a>
+
             {{/if}}
 
             <a href="/places" class="card-footer-item">
               Back to Places
             </a>
+
           </footer>
 
         </div>
+
       </div>
 
       {{#if canManage}}
+
         <div class="column">
 
           <div class="box">
 
-            <h2 class="title is-5">
-              Upload Photograph
-            </h2>
+            <h2 class="title is-5">Upload Photograph</h2>
 
             <form
               action="/places/{{place.id}}/image"
@@ -89,11 +108,11 @@
             >
 
               <div class="field">
-                <label class="label">
-                  Select Image
-                </label>
+
+                <label class="label">Select Image</label>
 
                 <div class="control">
+
                   <input
                     class="input"
                     type="file"
@@ -101,28 +120,43 @@
                     accept="image/jpeg,image/png,image/webp"
                     required
                   />
+
                 </div>
+
               </div>
 
               <div class="field">
-                <button class="button is-link is-fullwidth" type="submit">
+
+                <button
+                  class="button is-link is-fullwidth"
+                  type="submit"
+                >
                   Upload Image
                 </button>
+
               </div>
 
             </form>
 
             {{#if place.imageUrl}}
+
               <p class="help mt-3">
-                Uploading another photograph will replace the current image
-                displayed for this place.
+                Uploading another photograph will replace
+                the current image displayed for this place.
               </p>
+
             {{/if}}
 
           </div>
+
         </div>
+
       {{/if}}
 
     </div>
+
+    {{> place-reviews}}
+
   </div>
+
 </section>

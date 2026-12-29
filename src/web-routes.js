@@ -4,6 +4,7 @@ import { mapController } from "./controllers/map-controller.js";
 import { profileController } from "./controllers/profile-controller.js";
 import { imageController } from "./controllers/image-controller.js";
 import { adminController } from "./controllers/admin-controller.js";
+import { reviewController } from "./controllers/review-controller.js";
 
 export const webRoutes = [
   {
@@ -75,6 +76,21 @@ export const webRoutes = [
     method: "GET",
     path: "/places/{id}",
     config: placesController.showPlace,
+  },
+  {
+    method: "POST",
+    path: "/places/{id}/reviews",
+    config: reviewController.create,
+  },
+  {
+    method: "POST",
+    path: "/places/{id}/reviews/{reviewId}/edit",
+    config: reviewController.update,
+  },
+  {
+    method: "POST",
+    path: "/places/{id}/reviews/{reviewId}/delete",
+    config: reviewController.remove,
   },
   {
     method: "GET",
