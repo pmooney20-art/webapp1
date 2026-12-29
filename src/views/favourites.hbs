@@ -1,0 +1,76 @@
+<h1 class="title">My Favourites</h1>
+
+<div class="columns is-multiline">
+  {{#each places}}
+    <div class="column is-one-third">
+      <div class="card">
+        <div class="card-image">
+          {{#if imageUrl}}
+            <figure class="image is-16by9">
+              <img
+                src="{{imageUrl}}"
+                alt="{{name}}"
+                style="object-fit: cover;"
+              />
+            </figure>
+          {{else}}
+            <div class="has-background-light has-text-centered p-6">
+              <p class="has-text-grey">No image uploaded</p>
+            </div>
+          {{/if}}
+        </div>
+
+        <div class="card-content">
+          <p class="title is-5">{{name}}</p>
+          <p class="subtitle is-6">{{category}}</p>
+
+          {{#if isPublic}}
+            <span class="tag is-success is-light">Public</span>
+          {{else}}
+            <span class="tag is-warning is-light">Private</span>
+          {{/if}}
+
+          {{#if hasRatings}}
+            <p class="mt-2">
+              <span class="has-text-warning-dark">★</span>
+              {{ratingLabel}}
+              / 5 ({{ratingCount}}
+              ratings)
+            </p>
+          {{else}}
+            <p class="mt-2 has-text-grey">No ratings yet.</p>
+          {{/if}}
+
+          <p class="mt-3"><strong>Location:</strong> {{location}}</p>
+          <p>{{description}}</p>
+        </div>
+
+        <footer class="card-footer">
+          <a href="/places/{{id}}" class="card-footer-item">View Place</a>
+        </footer>
+
+        <form
+          action="/places/{{id}}/favourite/remove"
+          method="POST"
+          class="p-3"
+        >
+          <input type="hidden" name="from" value="favourites" />
+
+          <button type="submit" class="button is-danger is-light is-fullwidth">
+            Remove Favourite
+          </button>
+        </form>
+      </div>
+    </div>
+  {{else}}
+    <div class="column">
+      <div class="notification is-light">
+        <p>You have no visible favourites yet.</p>
+
+        <a href="/places" class="button is-link mt-3">
+          Explore Places
+        </a>
+      </div>
+    </div>
+  {{/each}}
+</div>

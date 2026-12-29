@@ -5,6 +5,7 @@ import { profileController } from "./controllers/profile-controller.js";
 import { imageController } from "./controllers/image-controller.js";
 import { adminController } from "./controllers/admin-controller.js";
 import { reviewController } from "./controllers/review-controller.js";
+import { favouriteController } from "./controllers/favourite-controller.js";
 
 export const webRoutes = [
   {
@@ -91,6 +92,21 @@ export const webRoutes = [
     method: "POST",
     path: "/places/{id}/reviews/{reviewId}/delete",
     config: reviewController.remove,
+  },
+  {
+    method: "GET",
+    path: "/favourites",
+    config: favouriteController.list,
+  },
+  {
+    method: "POST",
+    path: "/places/{id}/favourite",
+    config: favouriteController.add,
+  },
+  {
+    method: "POST",
+    path: "/places/{id}/favourite/remove",
+    config: favouriteController.remove,
   },
   {
     method: "GET",

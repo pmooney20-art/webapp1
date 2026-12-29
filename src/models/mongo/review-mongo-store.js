@@ -7,7 +7,7 @@ function normaliseReview(review) {
     return null;
   }
 
-  const author = review.author;
+  const { author } = review;
   const authorId = author?._id ?? author;
   const authorName = author
     ? [author.firstName, author.lastName].filter(Boolean).join(" ")
