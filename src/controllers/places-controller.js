@@ -2,12 +2,15 @@ import Boom from "@hapi/boom";
 import { db } from "../models/db.js";
 import { PlaceSpec } from "../models/joi-schemas.js";
 import { categories } from "../models/categories.js";
+
 import {
   canManagePlace,
   canViewPlace,
   getUserId,
   ownsPlace,
 } from "../models/place-permissions.js";
+
+import { renderPlaceDetails } from "./review-controller.js";
 
 function categoryOptions(selected) {
   return categories.map((value) => ({
@@ -169,13 +172,16 @@ export const placesController = {
               ...place,
               ...request.payload,
               id: place.id,
+
               isPublic:
                 request.payload.isPublic === undefined
                   ? place.isPublic === true
                   : request.payload.isPublic === true ||
                     request.payload.isPublic === "true",
             },
+
             categoryOptions: categoryOptions(request.payload.category),
+
             errors: validation.error.details,
           })
           .code(400);
@@ -217,19 +223,7 @@ export const placesController = {
     async handler(request, h) {
       const place = await db.placeStore.getPlaceById(request.params.id);
 
-      const user = request.auth.isAuthenticated
-        ? request.auth.credentials
-        : null;
-
-      if (!canViewPlace(user, place)) {
-        return Boom.notFound("Place not found");
-      }
-
-      return h.view("place-details", {
-        title: place.name,
-        place,
-        canManage: canManagePlace(user, place),
-      });
+      return renderPlaceDetails(request, h, place);
     },
   },
 };

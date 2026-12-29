@@ -1,5 +1,6 @@
 import Mongoose from "mongoose";
 import { Place } from "./place.js";
+import { Review } from "./review.js";
 
 function normalisePlace(place) {
   if (!place) {
@@ -15,31 +16,37 @@ function normalisePlace(place) {
 export const placeMongoStore = {
   async getAllPlaces() {
     const places = await Place.find().lean();
+
     return places.map(normalisePlace);
   },
 
   async getPlaceById(id) {
     if (Mongoose.isValidObjectId(id)) {
       const place = await Place.findById(id).lean();
+
       return normalisePlace(place);
     }
+
     return null;
   },
 
   async addPlace(place) {
     const newPlace = new Place(place);
     const placeObj = await newPlace.save();
+
     return this.getPlaceById(placeObj._id);
   },
 
   async deletePlaceById(id) {
     if (Mongoose.isValidObjectId(id)) {
       await Place.deleteOne({ _id: id });
+      await Review.deleteMany({ place: id });
     }
   },
 
   async deleteAllPlaces() {
     await Place.deleteMany({});
+    await Review.deleteMany({});
   },
 
   async updatePlace(id, updatedPlace) {

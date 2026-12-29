@@ -1,5 +1,6 @@
 import Mongoose from "mongoose";
 import { User } from "./user.js";
+import { Review } from "./review.js";
 
 import {
   hashPassword,
@@ -112,6 +113,7 @@ export const userMongoStore = {
   async deleteUserById(id) {
     if (Mongoose.isValidObjectId(id)) {
       await User.deleteOne({ _id: id });
+      await Review.deleteMany({ author: id });
     }
   },
 
