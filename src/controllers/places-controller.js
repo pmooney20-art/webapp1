@@ -2,15 +2,17 @@ import Boom from "@hapi/boom";
 import { db } from "../models/db.js";
 import { PlaceSpec } from "../models/joi-schemas.js";
 import { categories } from "../models/categories.js";
-
+import {
+  calculateRatingSummary,
+  sortPlacesByRating,
+} from "../models/place-ratings.js";
+import { renderPlaceDetails } from "./review-controller.js";
 import {
   canManagePlace,
   canViewPlace,
   getUserId,
   ownsPlace,
 } from "../models/place-permissions.js";
-
-import { renderPlaceDetails } from "./review-controller.js";
 
 function categoryOptions(selected) {
   return categories.map((value) => ({
@@ -27,19 +29,31 @@ async function placesView(
   status = 200,
 ) {
   const user = request.auth.isAuthenticated ? request.auth.credentials : null;
-
   const selectedCategory = request.query.category || "";
+  const sortByRating = request.query.sort === "rating";
   const allPlaces = await db.placeStore.getAllPlaces();
 
-  const places = allPlaces
+  const filteredPlaces = allPlaces
     .filter((place) =>
       myPlaces ? ownsPlace(user, place) : place.isPublic === true,
     )
-    .filter((place) => !selectedCategory || place.category === selectedCategory)
-    .map((place) => ({
-      ...place,
-      canManage: canManagePlace(user, place),
-    }));
+    .filter(
+      (place) => !selectedCategory || place.category === selectedCategory,
+    );
+
+  const summaries = await db.reviewStore.getRatingSummaries(
+    filteredPlaces.map((place) => place.id),
+  );
+
+  let places = filteredPlaces.map((place) => ({
+    ...place,
+    canManage: canManagePlace(user, place),
+    ...(summaries.get(place.id) ?? calculateRatingSummary([])),
+  }));
+
+  if (sortByRating) {
+    places = sortPlacesByRating(places);
+  }
 
   return h
     .view("places", {
@@ -47,6 +61,7 @@ async function placesView(
       listPath: myPlaces ? "/my-places" : "/places",
       myPlaces,
       places,
+      sortByRating,
       categoryOptions: categoryOptions(selectedCategory),
       addCategoryOptions: categoryOptions(extraContext.values?.category),
       ...extraContext,
@@ -56,11 +71,7 @@ async function placesView(
 
 export const placesController = {
   index: {
-    auth: {
-      strategy: "session",
-      mode: "try",
-    },
-
+    auth: { strategy: "session", mode: "try" },
     handler(request, h) {
       return h.view("home", {
         title: "Places of Interest",
@@ -77,11 +88,7 @@ export const placesController = {
   },
 
   list: {
-    auth: {
-      strategy: "session",
-      mode: "try",
-    },
-
+    auth: { strategy: "session", mode: "try" },
     async handler(request, h) {
       return placesView(request, h, false);
     },
@@ -172,16 +179,13 @@ export const placesController = {
               ...place,
               ...request.payload,
               id: place.id,
-
               isPublic:
                 request.payload.isPublic === undefined
                   ? place.isPublic === true
                   : request.payload.isPublic === true ||
                     request.payload.isPublic === "true",
             },
-
             categoryOptions: categoryOptions(request.payload.category),
-
             errors: validation.error.details,
           })
           .code(400);
@@ -192,7 +196,7 @@ export const placesController = {
         ...validation.value,
       });
 
-      return h.redirect(`/places/${place.id}`);
+      return h.redirect("/places/" + place.id);
     },
   },
 
@@ -215,14 +219,10 @@ export const placesController = {
   },
 
   showPlace: {
-    auth: {
-      strategy: "session",
-      mode: "try",
-    },
+    auth: { strategy: "session", mode: "try" },
 
     async handler(request, h) {
       const place = await db.placeStore.getPlaceById(request.params.id);
-
       return renderPlaceDetails(request, h, place);
     },
   },

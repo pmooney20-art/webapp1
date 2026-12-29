@@ -14,6 +14,15 @@ const reviewSchema = new Schema(
       ref: "User",
       required: true,
     },
+    rating: {
+      type: Number,
+      min: 1,
+      max: 5,
+      validate: {
+        validator: Number.isInteger,
+        message: "Rating must be a whole number",
+      },
+    },
     comment: {
       type: String,
       trim: true,
@@ -22,13 +31,10 @@ const reviewSchema = new Schema(
       maxlength: 1000,
     },
   },
-  {
-    timestamps: true,
-  },
+  { timestamps: true },
 );
 
 reviewSchema.index({ place: 1, author: 1 }, { unique: true });
-
 reviewSchema.index({ author: 1 });
 
 export const Review = Mongoose.model("Review", reviewSchema);
