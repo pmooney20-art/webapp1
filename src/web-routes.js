@@ -6,6 +6,7 @@ import { imageController } from "./controllers/image-controller.js";
 import { adminController } from "./controllers/admin-controller.js";
 import { reviewController } from "./controllers/review-controller.js";
 import { favouriteController } from "./controllers/favourite-controller.js";
+import { shareController } from "./controllers/share-controller.js";
 
 export const webRoutes = [
   {
@@ -77,6 +78,16 @@ export const webRoutes = [
     method: "GET",
     path: "/places/{id}",
     config: placesController.showPlace,
+  },
+  {
+    method: "GET",
+    path: "/assets/share.js",
+    config: shareController.script,
+  },
+  {
+    method: "GET",
+    path: "/share/{id}",
+    config: shareController.open,
   },
   {
     method: "POST",

@@ -24,3 +24,7 @@ export function canViewPlace(user, place) {
     place && (place.isPublic === true || canManagePlace(user, place)),
   );
 }
+
+export function canSharePlace(place) {
+  return place?.isPublic === true;
+}

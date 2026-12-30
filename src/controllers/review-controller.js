@@ -8,6 +8,7 @@ import {
 } from "../models/place-ratings.js";
 import {
   canManagePlace,
+  canSharePlace,
   canViewPlace,
   getUserId,
 } from "../models/place-permissions.js";
@@ -48,6 +49,9 @@ export async function renderPlaceDetails(
       title: place.name,
       place,
       canManage: canManagePlace(user, place),
+      sharePath: canSharePlace(place)
+        ? `/share/${encodeURIComponent(place.id)}`
+        : null,
       canFavourite: Boolean(userId),
       isFavourite,
       ...calculateRatingSummary(reviews),

@@ -1,0 +1,54 @@
+<section class="box" id="share-place">
+  <h2 class="title is-5">Share this place</h2>
+
+  <label class="label" for="share-link">Public share link</label>
+
+  <div class="field has-addons">
+    <div class="control is-expanded">
+      <input
+        id="share-link"
+        class="input"
+        type="text"
+        value="{{sharePath}}"
+        readonly
+      />
+    </div>
+
+    <div class="control">
+      <button
+        id="copy-share-link"
+        type="button"
+        class="button is-link"
+        disabled
+      >
+        Copy Link
+      </button>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <a id="open-share-link" class="button is-light" href="{{sharePath}}">
+      Open Shared Link
+    </a>
+
+    <a
+      id="email-share-link"
+      class="button is-light is-hidden"
+      href="mailto:"
+    >
+      Share by Email
+    </a>
+
+    <button
+      id="native-share-link"
+      class="button is-info is-light is-hidden"
+      type="button"
+    >
+      Share...
+    </button>
+  </div>
+
+  <p id="share-status" class="help" role="status" aria-live="polite"></p>
+</section>
+
+<script src="/assets/share.js" defer></script>
