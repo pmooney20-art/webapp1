@@ -1,0 +1,56 @@
+<section class="section">
+  <div class="container">
+    <h1 class="title">Edit Notice</h1>
+
+    <div class="box">
+      {{#if errors}}
+        <div class="notification is-danger">
+          <ul>
+            {{#each errors}}
+              <li>{{message}}</li>
+            {{/each}}
+          </ul>
+        </div>
+      {{/if}}
+
+      <form action="/noticeboard/{{notice.id}}/edit" method="POST" novalidate>
+        <div class="field">
+          <label class="label" for="notice-title">Title</label>
+
+          <input
+            id="notice-title"
+            class="input"
+            type="text"
+            name="title"
+            value="{{values.title}}"
+            maxlength="100"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label class="label" for="notice-message">Message</label>
+
+          <textarea
+            id="notice-message"
+            class="textarea"
+            name="message"
+            rows="4"
+            maxlength="1000"
+            required
+          >{{values.message}}</textarea>
+        </div>
+
+        <div class="buttons">
+          <button class="button is-primary" type="submit">
+            Save Changes
+          </button>
+
+          <a class="button is-light" href="/noticeboard">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

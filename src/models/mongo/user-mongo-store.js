@@ -2,6 +2,7 @@ import Mongoose from "mongoose";
 import { User } from "./user.js";
 import { Review } from "./review.js";
 import { Favourite } from "./favourite.js";
+import { Notice } from "./notice.js";
 import {
   hashPassword,
   verifyStoredPassword,
@@ -106,6 +107,7 @@ export const userMongoStore = {
       await User.deleteOne({ _id: id });
       await Review.deleteMany({ author: id });
       await Favourite.deleteMany({ user: id });
+      await Notice.deleteMany({ author: id });
     }
   },
 

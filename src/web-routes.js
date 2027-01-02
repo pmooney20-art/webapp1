@@ -7,6 +7,7 @@ import { adminController } from "./controllers/admin-controller.js";
 import { reviewController } from "./controllers/review-controller.js";
 import { favouriteController } from "./controllers/favourite-controller.js";
 import { shareController } from "./controllers/share-controller.js";
+import { noticeController } from "./controllers/notice-controller.js";
 
 export const webRoutes = [
   {
@@ -118,6 +119,31 @@ export const webRoutes = [
     method: "POST",
     path: "/places/{id}/favourite/remove",
     config: favouriteController.remove,
+  },
+  {
+    method: "GET",
+    path: "/noticeboard",
+    config: noticeController.index,
+  },
+  {
+    method: "POST",
+    path: "/noticeboard",
+    config: noticeController.create,
+  },
+  {
+    method: "GET",
+    path: "/noticeboard/{id}/edit",
+    config: noticeController.edit,
+  },
+  {
+    method: "POST",
+    path: "/noticeboard/{id}/edit",
+    config: noticeController.update,
+  },
+  {
+    method: "POST",
+    path: "/noticeboard/{id}/delete",
+    config: noticeController.remove,
   },
   {
     method: "GET",
