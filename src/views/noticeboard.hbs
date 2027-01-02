@@ -1,0 +1,102 @@
+<section class="section">
+  <div class="container">
+    <h1 class="title">Community Noticeboard</h1>
+    <p class="subtitle">
+      Share public updates, upcoming events and questions about places of
+      interest.
+    </p>
+
+    {{#if canPost}}
+      <div class="box">
+        <h2 class="title is-5">Post a Notice</h2>
+
+        {{#if errors}}
+          <div class="notification is-danger">
+            <ul>
+              {{#each errors}}
+                <li>{{message}}</li>
+              {{/each}}
+            </ul>
+          </div>
+        {{/if}}
+
+        <form action="/noticeboard" method="POST" novalidate>
+          <div class="field">
+            <label class="label" for="notice-title">Title</label>
+            <input
+              id="notice-title"
+              class="input"
+              type="text"
+              name="title"
+              value="{{values.title}}"
+              maxlength="100"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label class="label" for="notice-message">Message</label>
+            <textarea
+              id="notice-message"
+              class="textarea"
+              name="message"
+              rows="4"
+              maxlength="1000"
+              required
+            >{{values.message}}</textarea>
+          </div>
+
+          <button type="submit" class="button is-primary">
+            Post Notice
+          </button>
+        </form>
+      </div>
+    {{else}}
+      <p class="mb-5">
+        <a href="/login">Log in</a>
+        to post a notice.
+      </p>
+    {{/if}}
+
+    <h2 class="title is-4">Latest Notices</h2>
+
+    {{#each notices}}
+      <article class="box">
+        <h3 class="title is-5">{{title}}</h3>
+
+        <p class="has-text-grey is-size-7">
+          {{authorName}}
+          ·
+          {{dateLabel}}
+        </p>
+
+        <p class="mt-3" style="white-space: pre-wrap;">
+          {{message}}
+        </p>
+
+        {{#if canManage}}
+          <div class="buttons mt-4">
+            <a
+              href="/noticeboard/{{id}}/edit"
+              class="button is-link is-light is-small"
+            >
+              Edit Notice
+            </a>
+
+            <form
+              action="/noticeboard/{{id}}/delete"
+              method="POST"
+              onsubmit="return confirm('Delete this notice?');"
+            >
+              <button type="submit" class="button is-danger is-light is-small">
+                Delete Notice
+              </button>
+            </form>
+          </div>
+        {{/if}}
+      </article>
+    {{else}}
+      <p class="has-text-grey">No notices yet.</p>
+    {{/each}}
+  </div>
+</section>
